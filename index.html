@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Valentine ❤️ love </title>
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Raining hearts */
+.heart-rain {
+    position: absolute;
+    top: -10px;
+    font-size: 18px;
+    animation: fall linear infinite;
+    opacity: 0.8;
+    z-index: 0;
+}
+@keyframes fall { to { transform: translateY(110vh); } }
+
+.card {
+    background: rgba(255,255,255,0.15);
+    padding: 25px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    z-index: 2;
+}
+img.gif { width: 120px; margin: 10px auto; border-radius: 12px; }
+
+button {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-size: 1em;
+    cursor: pointer;
+    margin: 5px;
+}
+.yes { background: #ff4d6d; color: white; }
+.no { background: white; color: #ff4d6d; position: relative; }
+.hidden { display: none; }
+
+/* Memory game */
+#gameBoard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+.memory-card {
+    background: white;
+    border: 3px solid #ff4d6d;
+    border-radius: 16px;
+    font-size: 1.8em;
+    padding: 18px 0;
+    cursor: pointer;
+    color: #ff4d6d;
+    transition: 0.2s;
+    user-select: none;
+}
+.memory-card.flipped,
+.memory-card.matched { background: #ff4d6d; color: white; }
+
+/* Confetti */
+.confetti {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 8px;
+    animation: confettiFall linear infinite;
+    z-index: 3;
+}
+@keyframes confettiFall { to { transform: translateY(110vh) rotate(360deg); } }
+
+/* Surprise Overlay */
+#surpriseOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+#surpriseOverlay.hidden { display: none; }
+.surpriseBox {
+    background: white;
+    color: #ff4d6d;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 420px;
+    width: 90%;
+    max-height: 70vh;        
+    overflow-y: auto;
+}
+
+#typewriter {
+    margin-top: 15px;
+    text-align: left;
+    white-space: pre-line;
+    font-size: 1em;
+}
+
+/* Magic Word Overlay */
+#magicOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 15;
+}
+#magicOverlay.hidden { display: none; }
+.magicBox {
+    background: white;
+    color: #ff4d6d;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    animation: fadeSlideIn 0.8s ease forwards;
+}
+.magicBox input {
+    padding: 10px;
+    border: 2px solid #ff4d6d;
+    border-radius: 12px;
+    margin-top: 10px;
+    width: 80%;
+    text-align: center;
+    font-size: 1em;
+    outline: none;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+/* Glow when typing */
+.magicBox input:focus {
+    border-color: #ff4d6d;
+    box-shadow: 0 0 12px #ff4d6d, 0 0 20px #ff7eb3;
+    animation: glowPulse 1.5s infinite;
+}
+@keyframes glowPulse {
+    0% { box-shadow: 0 0 8px #ff4d6d; }
+    50% { box-shadow: 0 0 20px #ff7eb3; }
+    100% { box-shadow: 0 0 8px #ff4d6d; }
+}
+
+/* Heartbeat animation for YES button */
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.1); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.yes {
+  background: #ff4d6d;
+  color: white;
+  animation: heartbeat 1.5s infinite;
+}
+
+/* Tab/section reveal animation */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#game,
+#surpriseOverlay .surpriseBox {
+  animation: fadeSlideIn 0.8s ease forwards;
+}
+
+.no {
+  background: white;
+  color: #ff4d6d;
+  position: relative;
+  transition: all 0.4s ease;
+}
+
+.fade-in {
+  animation: fadeIn 0.6s forwards;
+}
+.fade-out {
+  animation: fadeOut 0.6s forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Gift box styling */
+.giftBox {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: auto;
+  background: #ff4d6d;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  animation: bounceGift 1.5s infinite;
+}
+
+.gift-lid {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  width: 150px;
+  height: 40px;
+  background: #ffd1dc;
+  border-radius: 12px 12px 0 0;
+}
+
+.gift-base {
+  width: 100%;
+  height: 100%;
+  background: #ff4d6d;
+  border-radius: 12px;
+}
+
+@keyframes bounceGift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Reveal animation */
+@keyframes unwrap {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes popOut {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.7; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+.no.pop {
+  animation: popOut 0.6s forwards;
+}
+
+/* ===== MOBILE ONLY (JUST RIGHT SIZE) ===== */
+@media (max-width: 480px) {
+
+  body {
+    transform: scale(1.03);
+    transform-origin: center;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  p {
+    font-size: 1.05rem;
+  }
+
+  img.gif {
+    width: 150px; /* keeps GIFs visible, not oversized */
+  }
+
+  button {
+    font-size: 1rem;
+    padding: 12px 20px;
+  }
+
+  .memory-card {
+    font-size: 1.6em;
+    padding: 16px 0;
+  }
+
+  .giftBox {
+    width: 160px;
+    height: 160px;
+  }
+
+  .gift-lid {
+    width: 160px;
+  }
+
+  #typewriter {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+}
+
+
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Happy Valentine’s Day ❤️</h1>
+    <img id="mainGif" class="gif" src="Melody-3.gif" alt="Main Valentine GIF">
+    <p id="question">Will you be my Valentine? 💕</p>
+
+    <div id="buttons">
+        <button class="yes" onclick="yesClicked()">Yes 💖</button>
+        <button class="no" id="noBtn" onclick="noClicked()">No 😢</button>
+    </div>
+
+    <div id="game" class="hidden">
+        <p>Now let's play a little game called the Memory Game</p>
+        <p>Complete it so you can unlock the Surprise</p>
+        <p>🧠 Match all the hearts 💗</p>
+        <div id="gameBoard"></div>
+    </div>
+</div>
+
+<!-- Magic Word Overlay -->
+<div id="magicOverlay" class="hidden">
+  <div class="magicBox">
+    <h2>✨ What’s the Magic Word? ✨</h2>
+    <p>Only the true Valentines knows this💕</p>
+    <p><b>HINT:</b>(“What word describes affection, care, and deep connection?”)</p>
+    <input type="text" id="magicInput" placeholder="Type the magic word..." />
+    <button class="yes" onclick="checkMagicWord()">Submit 💖</button>
+    <p id="magicMessage"></p>
+  </div>
+</div>
+
+<div id="surpriseOverlay" class="hidden">
+    <div class="surpriseBox">
+        <h2>🎁 Your Surprise 💖</h2>
+        <button class="yes" onclick="openSurprise()">Open Surprise</button>
+        <div id="typewriter"></div>
+    </div>
+</div>
+
+<!-- Gift Overlay -->
+<div id="giftOverlay" class="hidden">
+  <div class="giftBox">
+    <div class="gift-lid"></div>
+    <div class="gift-base"></div>
+    <button class="yes" onclick="unwrapGift()">Unwrap Gift 🎁</button>
+  </div>
+</div>
+
+<script>
+/* Heart rain */
+setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart-rain";
+    h.innerText = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = Math.random() * 3 + 3 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6000);
+}, 300);
+
+/* Variables for NO button behavior */
+const noGifs = [
+    "Melody-2.gif",
+    "Melody-4.webp",
+    "Melody-6.webp",
+    "Melody-7.webp",
+    "Melody-8.webp",
+];
+const noTexts = [
+  "Please say yes 🥺💗",
+  "Don’t break my heart 💔",
+  "I’ll be the happiest if you click Yes 💖",
+  "Pretty please with a rose 🌹",
+  "Only YES is left now 💖"
+]
+let noGifIndex = 0;
+let noCount = 0;
+
+/* NO button runs around the whole screen */
+function noClicked() {
+    noCount++;
+    const btn = document.getElementById("noBtn");
+    const gif = document.getElementById("mainGif");
+    const question = document.getElementById("question");
+
+    if(noCount >= 5){
+        // Add pop animation class
+        btn.classList.add("pop");
+
+        // After animation finishes, hide button
+        setTimeout(() => {
+            btn.style.display = "none";
+            question.innerText = "Only YES is left now 💖";
+        }, 600);
+        return;
+    }
+
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+    const btnWidth = btn.offsetWidth;
+    const btnHeight = btn.offsetHeight;
+    const randomLeft = Math.floor(Math.random() * (screenWidth - btnWidth));
+    const randomTop = Math.floor(Math.random() * (screenHeight - btnHeight));
+    btn.style.position = "fixed";
+    btn.style.left = randomLeft + "px";
+    btn.style.top = randomTop + "px";
+
+    gif.classList.add("fade-out");
+    setTimeout(() => {
+        gif.src = noGifs[noGifIndex % noGifs.length];
+        gif.classList.remove("fade-out");
+        gif.classList.add("fade-in");
+    }, 600);
+
+    question.innerText = noTexts[noCount - 1];
+    noGifIndex++;
+}
+
+/* Memory game */
+const symbols = ["❤️","💖","💕","💘","🌹","😍","🥰","💗"];
+let matched=0, firstCard=null, secondCard=null, lock=false;
+
+// YES clicked -> show magic word overlay first
+function yesClicked() {
+    const gif = document.getElementById("mainGif");
+    const question = document.getElementById("question");
+
+    gif.classList.add("fade-out");
+    setTimeout(() => {
+        gif.src = "Melody-1.webp";
+        gif.classList.remove("fade-out");
+        gif.classList.add("fade-in");
+    }, 600);
+
+    question.innerText = "Yay! You chose YES 💖";
+    document.getElementById("buttons").classList.add("hidden");
+    document.getElementById("magicOverlay").classList.remove("hidden");
+}
+
+// Magic word check
+function checkMagicWord(){
+    const input = document.getElementById("magicInput").value.trim().toLowerCase();
+    const message = document.getElementById("magicMessage");
+
+    if(input === "love"){ // <-- set your magic word here
+        document.getElementById("magicOverlay").classList.add("hidden");
+        document.getElementById("game").classList.remove("hidden");
+        message.innerText = "";
+        // reset game state
+        matched=0; firstCard=null; secondCard=null; lock=false;
+        const cardsArray = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+        createBoard(cardsArray);
+    } else {
+        message.innerText = "❌ Oops! Try again, my Valentine 💕";
+    }
+}
+
+// create board
+function createBoard(cardsArray) {
+    const board = document.getElementById("gameBoard");
+    board.innerHTML = "";
+    cardsArray.forEach(sym => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+        card.innerText = "❓";
+        card.dataset.sym = sym;
+        card.onclick = () => flipCard(card);
+        board.appendChild(card);
+    });
+}
+
+// flip card
+function flipCard(card){
+    if(lock || card.classList.contains("flipped")) return;
+    card.classList.add("flipped");
+    card.innerText = card.dataset.sym;
+    if(!firstCard){
+        firstCard = card;
+        return;
+    }
+    secondCard = card;
+    if(firstCard.dataset.sym === secondCard.dataset.sym){
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        matched++;
+        resetFlip();
+    if(matched === symbols.length){
+        confetti();
+            document.getElementById("giftOverlay").classList.remove("hidden");
+}
+    } else {
+        lock = true;
+        setTimeout(() => {
+            firstCard.innerText = secondCard.innerText = "❓";
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+            resetFlip();
+        }, 800);
+    }
+}
+function resetFlip(){ firstCard = secondCard = null; lock = false; }
+
+/* Surprise message */
+const message = `My love,
+
+Happy Valentine’s Day 💕
+I’ve been thinking about what to say, and honestly, no words will ever be enough to explain how much you mean to me. Still, I want to try, because you deserve to know how special you are in my life.
+
+From the moment you came into my world, everything slowly started to feel brighter. The simplest days became meaningful, and even the quiet moments felt warm just because you were there. Your smile has a way of calming my heart, and your laughter is my favorite sound it makes everything feel okay.
+
+I love the little things about you that you probably don’t even notice. The way you care, the way you understand me even when I don’t say much, and the way you make me feel safe just by being yourself. You make me want to be better not because I have to, but because I want to be the best version of myself for you.
+
+Thank you for your patience, your kindness, and your love. Thank you for staying, for choosing me, and for sharing your heart with mine. I’m grateful for every memory we’ve made and excited for all the moments we haven’t experienced yet.
+
+No matter what challenges come our way, I promise to stand by you. I promise to support you, to listen to you, to make you smile when days get tough, and to love you with all my heart today, tomorrow, and always.
+
+You are my favorite person, my comfort, my happiness, and my greatest blessing. I’m so lucky to love you, and even luckier to be loved by you.
+
+Happy Valentine’s Day, my love 🌸
+Always yours,
+Aldrin 💖`;
+
+function openSurprise(){
+    document.querySelector("#surpriseOverlay button").style.display="none";
+    typeWriter(message);
+}
+function typeWriter(text){
+    let i = 0;
+    const speed = 35;
+    const box = document.getElementById("typewriter");
+    box.innerHTML = "";
+    const interval = setInterval(()=>{
+        box.innerHTML += text.charAt(i);
+        i++;
+        if(i >= text.length) clearInterval(interval);
+    }, speed);
+}
+
+/* Confetti */
+function confetti(){
+    for(let i=0;i<120;i++){
+        const c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"vw";
+        c.style.background=["#ff4d6d","#ffd1dc","#fff"][Math.floor(Math.random()*3)];
+        c.style.animationDuration=Math.random()*3+2+"s";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),5000);
+    }
+}
+
+function unwrapGift(){
+    const giftBox = document.querySelector(".giftBox");
+    giftBox.style.animation = "unwrap 0.8s forwards";
+
+    setTimeout(() => {
+        document.getElementById("giftOverlay").classList.add("hidden");
+        // Show your surprise message overlay
+        document.getElementById("surpriseOverlay").classList.remove("hidden");
+    }, 1000);
+}
+</script>
+</body>
+</html>
